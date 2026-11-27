@@ -1,14 +1,13 @@
 Summary:	Linux SysRq over network daemon
 Name:		sysrqd
-Version:	13
-Release:	3
+Version:	17
+Release:	1
 License:	GPL v2+
 Group:		Applications/Networking
-Source0:	http://julien.danjou.info/sysrqd/%{name}-%{version}.tar.xz
-# Source0-md5:	0d7b17acc32679aba16d19f140e04f39
+Source0:	https://github.com/jd/sysrqd/archive/v%{version}/%{name}-%{version}.tar.gz
+# Source0-md5:	9d4476b95286b1f44760015c69a76ff3
 Source1:	%{name}.init
-BuildRequires:	tar >= 1:1.22
-BuildRequires:	xz
+BuildRequires:	libxcrypt-devel
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -22,7 +21,8 @@ somehow reliable. Authentication is made by clear password.
 %build
 %{__make} \
 	CC="%{__cc}" \
-	CFLAGS="%{rpmcflags}"
+	CFLAGS="%{rpmcppflags} %{rpmcflags}" \
+	LDFLAGS="%{rpmldflags} -lcrypt"
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -50,7 +50,7 @@ fi
 
 %files
 %defattr(644,root,root,755)
-%doc AUTHORS ChangeLog INSTALL README
+%doc AUTHORS ChangeLog INSTALL README.md
 %attr(755,root,root) %{_sbindir}/sysrqd
 %attr(754,root,root) /etc/rc.d/init.d/sysrqd
 %attr(600,root,root) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/sysrqd.*
